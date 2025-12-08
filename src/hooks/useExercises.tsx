@@ -4,6 +4,7 @@ import { useAuth } from './useAuth';
 import { CognitiveAbility, DifficultyLevel, ExerciseContent } from '@/types/database';
 import { toast } from 'sonner';
 import type { Tables, TablesInsert } from '@/integrations/supabase/types';
+import { triggerLevelUpCelebration } from '@/lib/confetti';
 
 type Exercise = Tables<'exercises'>;
 type ExerciseInsert = TablesInsert<'exercises'>;
@@ -120,6 +121,7 @@ export function useExercises(studentId?: string) {
       queryClient.invalidateQueries({ queryKey: ['exercises'] });
       queryClient.invalidateQueries({ queryKey: ['students'] });
       if (data.leveledUp) {
+        triggerLevelUpCelebration();
         toast.success(`🎉 Nivå upp! Övning klar med ${data.score} poäng!`);
       } else {
         toast.success(`Övning slutförd! Poäng: ${data.score}`);
