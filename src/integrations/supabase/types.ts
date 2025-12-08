@@ -207,7 +207,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      update_student_progress: {
+        Args: {
+          p_ability: Database["public"]["Enums"]["cognitive_ability"]
+          p_score: number
+          p_student_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       cognitive_ability: "logical" | "memory" | "focus" | "spatial"
