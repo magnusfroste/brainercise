@@ -3,6 +3,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { CognitiveAbility, DifficultyLevel, ExerciseContent } from '@/types/database';
 import { toast } from 'sonner';
+import type { Tables, TablesInsert } from '@/integrations/supabase/types';
+
+type Exercise = Tables<'exercises'>;
+type ExerciseInsert = TablesInsert<'exercises'>;
 
 export function useExercises(studentId?: string) {
   const { user } = useAuth();
@@ -52,17 +56,19 @@ export function useExercises(studentId?: string) {
 
       const exerciseContent = functionData.exercise as ExerciseContent;
 
+      const insertData: ExerciseInsert = {
+        user_id: user.id,
+        student_id: studentId || null,
+        ability,
+        difficulty,
+        title: exerciseContent.title,
+        description: exerciseContent.description,
+        content: JSON.parse(JSON.stringify(exerciseContent)),
+      };
+
       const { data, error } = await supabase
         .from('exercises')
-        .insert({
-          user_id: user.id,
-          student_id: studentId || null,
-          ability,
-          difficulty,
-          title: exerciseContent.title,
-          description: exerciseContent.description,
-          content: exerciseContent as unknown as Record<string, unknown>,
-        })
+        .insert(insertData)
         .select()
         .single();
 
