@@ -86,6 +86,16 @@ export function useExercises(studentId?: string) {
 
   const completeExerciseMutation = useMutation({
     mutationFn: async ({ exerciseId, score }: { exerciseId: string; score: number }) => {
+      // Get exercise to find student_id and ability
+      const { data: exercise, error: fetchError } = await supabase
+        .from('exercises')
+        .select('student_id, ability')
+        .eq('id', exerciseId)
+        .single();
+      
+      if (fetchError) throw fetchError;
+
+      // Mark exercise as completed
       const { data, error } = await supabase
         .from('exercises')
         .update({ completed: true, score, completed_at: new Date().toISOString() })
@@ -93,11 +103,27 @@ export function useExercises(studentId?: string) {
         .select()
         .single();
       if (error) throw error;
-      return data;
+
+      // Update student progress if exercise is assigned to a student
+      if (exercise.student_id) {
+        const { error: progressError } = await supabase.rpc('update_student_progress', {
+          p_student_id: exercise.student_id,
+          p_ability: exercise.ability,
+          p_score: score
+        });
+        if (progressError) console.error('Failed to update progress:', progressError);
+      }
+
+      return { ...data, leveledUp: score >= 7 && exercise.student_id };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['exercises'] });
-      toast.success(`Övning slutförd! Poäng: ${data.score}`);
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      if (data.leveledUp) {
+        toast.success(`🎉 Nivå upp! Övning klar med ${data.score} poäng!`);
+      } else {
+        toast.success(`Övning slutförd! Poäng: ${data.score}`);
+      }
     },
   });
 
