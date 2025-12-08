@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useStudents } from '@/hooks/useStudents';
 import { useExercises } from '@/hooks/useExercises';
+import { useBadges } from '@/hooks/useBadges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -9,10 +10,21 @@ import { StudentCard } from '@/components/StudentCard';
 import { AddStudentDialog } from '@/components/AddStudentDialog';
 import { GenerateExerciseDialog } from '@/components/GenerateExerciseDialog';
 import { ExerciseCard } from '@/components/ExerciseCard';
+import { StudentBadges } from '@/components/StudentBadges';
 import { printExercise } from '@/components/PrintableExercise';
-import { Student, ABILITY_LABELS, ABILITY_ICONS, CognitiveAbility } from '@/types/database';
-import { LogOut, Users, BookOpen, Brain, ArrowLeft } from 'lucide-react';
+import { ABILITY_LABELS, ABILITY_ICONS, CognitiveAbility } from '@/types/database';
+import { LogOut, Users, BookOpen, Brain, ArrowLeft, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
+
+type Student = {
+  id: string;
+  name: string;
+  total_points: number;
+  level_logical: number;
+  level_memory: number;
+  level_focus: number;
+  level_spatial: number;
+};
 
 const abilities: CognitiveAbility[] = ['logical', 'memory', 'focus', 'spatial'];
 
@@ -21,6 +33,7 @@ export default function Dashboard() {
   const { students, isLoading: studentsLoading, addStudent, deleteStudent, isAdding } = useStudents();
   const { exercises, isLoading: exercisesLoading, generateExercise, isGenerating, completeExercise, deleteExercise } = useExercises();
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const { badges, isLoading: badgesLoading } = useBadges(selectedStudent);
 
   const handleSignOut = async () => {
     await signOut();
@@ -92,8 +105,11 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
+          {/* Badges Section */}
+          <StudentBadges badges={badges} isLoading={badgesLoading} />
+
           {/* Student Exercises */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-4 mt-8">
             <h2 className="text-xl font-mono font-bold">Övningar</h2>
             <GenerateExerciseDialog
               students={[selectedStudent]}
