@@ -1,0 +1,114 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
+import { CognitiveAbility, DifficultyLevel, ExerciseContent } from '@/types/database';
+import { toast } from 'sonner';
+
+export function useExercises(studentId?: string) {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const exercisesQuery = useQuery({
+    queryKey: ['exercises', user?.id, studentId],
+    queryFn: async () => {
+      if (!user) return [];
+      let query = supabase
+        .from('exercises')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false });
+      
+      if (studentId) {
+        query = query.eq('student_id', studentId);
+      }
+      
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const generateExerciseMutation = useMutation({
+    mutationFn: async ({ 
+      ability, 
+      difficulty, 
+      studentId,
+      studentName 
+    }: { 
+      ability: CognitiveAbility; 
+      difficulty: DifficultyLevel;
+      studentId?: string;
+      studentName?: string;
+    }) => {
+      if (!user) throw new Error('Not authenticated');
+      
+      const { data: functionData, error: functionError } = await supabase.functions.invoke('generate-exercise', {
+        body: { ability, difficulty, studentName }
+      });
+
+      if (functionError) throw new Error(functionError.message || 'Failed to generate exercise');
+      if (functionData?.error) throw new Error(functionData.error);
+
+      const exerciseContent = functionData.exercise as ExerciseContent;
+
+      const { data, error } = await supabase
+        .from('exercises')
+        .insert({
+          user_id: user.id,
+          student_id: studentId || null,
+          ability,
+          difficulty,
+          title: exerciseContent.title,
+          description: exerciseContent.description,
+          content: exerciseContent as unknown as Record<string, unknown>,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['exercises'] });
+      toast.success('Övning genererad!');
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Kunde inte generera övning');
+    },
+  });
+
+  const completeExerciseMutation = useMutation({
+    mutationFn: async ({ exerciseId, score }: { exerciseId: string; score: number }) => {
+      const { data, error } = await supabase
+        .from('exercises')
+        .update({ completed: true, score, completed_at: new Date().toISOString() })
+        .eq('id', exerciseId)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['exercises'] });
+      toast.success(`Övning slutförd! Poäng: ${data.score}`);
+    },
+  });
+
+  const deleteExerciseMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('exercises').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['exercises'] }),
+  });
+
+  return {
+    exercises: exercisesQuery.data ?? [],
+    isLoading: exercisesQuery.isLoading,
+    generateExercise: generateExerciseMutation.mutate,
+    isGenerating: generateExerciseMutation.isPending,
+    completeExercise: completeExerciseMutation.mutate,
+    deleteExercise: deleteExerciseMutation.mutate,
+  };
+}
