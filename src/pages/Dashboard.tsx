@@ -12,8 +12,9 @@ import { GenerateExerciseDialog } from '@/components/GenerateExerciseDialog';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { StudentBadges } from '@/components/StudentBadges';
 import { printExercise } from '@/components/PrintableExercise';
+import { exportStudentReport } from '@/lib/exportReport';
 import { ABILITY_LABELS, ABILITY_ICONS, CognitiveAbility } from '@/types/database';
-import { LogOut, Users, BookOpen, Brain, ArrowLeft, Trophy } from 'lucide-react';
+import { LogOut, Users, BookOpen, Brain, ArrowLeft, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Student = {
@@ -24,6 +25,7 @@ type Student = {
   level_memory: number;
   level_focus: number;
   level_spatial: number;
+  created_at: string;
 };
 
 const abilities: CognitiveAbility[] = ['logical', 'memory', 'focus', 'spatial'];
@@ -64,17 +66,36 @@ export default function Dashboard() {
       <div className="min-h-screen bg-background">
         <header className="border-b-2 border-foreground bg-card">
           <div className="container mx-auto px-4 py-4">
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" onClick={() => setSelectedStudent(null)} className="gap-2">
-                <ArrowLeft className="w-4 h-4" />
-                Tillbaka
-              </Button>
-              <div>
-                <h1 className="text-xl font-mono font-bold">{selectedStudent.name}</h1>
-                <p className="text-sm text-muted-foreground font-mono">
-                  {selectedStudent.total_points} poäng
-                </p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button variant="ghost" onClick={() => setSelectedStudent(null)} className="gap-2">
+                  <ArrowLeft className="w-4 h-4" />
+                  Tillbaka
+                </Button>
+                <div>
+                  <h1 className="text-xl font-mono font-bold">{selectedStudent.name}</h1>
+                  <p className="text-sm text-muted-foreground font-mono">
+                    {selectedStudent.total_points} poäng
+                  </p>
+                </div>
               </div>
+              <Button 
+                variant="outline" 
+                className="gap-2 border-2 font-mono"
+                onClick={() => {
+                  const fullStudent = students.find(s => s.id === selectedStudent.id);
+                  if (fullStudent) {
+                    exportStudentReport(
+                      { ...fullStudent, created_at: fullStudent.created_at },
+                      badges,
+                      { total: studentExercises.length, completed: studentExercises.filter(e => e.completed).length }
+                    );
+                  }
+                }}
+              >
+                <FileText className="w-4 h-4" />
+                Exportera PDF
+              </Button>
             </div>
           </div>
         </header>
