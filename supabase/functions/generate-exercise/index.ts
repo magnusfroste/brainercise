@@ -15,43 +15,67 @@ interface GenerateRequest {
 }
 
 const abilityPrompts: Record<CognitiveAbility, string> = {
-  logical: `Skapa en logisk tänkande-övning för barn. Typer av övningar:
-- Mönstersekvenser (hitta nästa figur i sekvensen)
-- Sudoku-liknande rutnät (enklare versioner för barn)
-- Hitta regeln/mönstret
-- Analogier (A är till B som C är till ?)
-Övningen ska vara utskrivbar på papper.`,
+  logical: `Skapa en logisk tänkande-övning för barn. Använd ALLTID type: "pattern".
+Övningen ska vara en mönstersekvens där barnet hittar nästa element.
+
+content.data MÅSTE vara ett objekt med:
+- sequence: array med 4-6 element (emojis eller enkla symboler som 🔵, 🔴, ⭐, 🌙, 🔺, 🟢)
+- answer: det korrekta svaret (nästa element i sekvensen)
+- options: array med 3-4 svarsalternativ (inkludera rätt svar)
+
+Exempel på bra sekvenser:
+- Färgmönster: ["🔵", "🔴", "🔵", "🔴", "🔵"] → svar: "🔴"
+- Formmönster: ["⭐", "⭐", "🌙", "⭐", "⭐"] → svar: "🌙"
+- Ökande: ["🔵", "🔵🔵", "🔵🔵🔵"] → svar: "🔵🔵🔵🔵"`,
   
-  memory: `Skapa en arbetsminnesövning för barn. Typer av övningar:
-- Kom ihåg och återge sifferserier
-- Ordföljder att memorera
-- Bildsekvenser att komma ihåg
-- "Vad saknades?" övningar
-Övningen ska vara utskrivbar på papper med instruktioner för pedagogen.`,
+  memory: `Skapa en arbetsminnesövning för barn. Använd ALLTID type: "memory".
+Övningen ska vara en lista med saker att memorera.
+
+content.data MÅSTE vara ett objekt med:
+- items: array med 6-10 saker att memorera (emojis fungerar bra: 🍎, 🚗, 🌸, 🎸, 🐕, 📚, ⚽, 🎨)
+- question: frågan som ställs efter memorering (t.ex. "Vilka saker såg du?")
+- missingItem: (valfritt) ett item som tas bort för "vad saknas"-övningar
+
+Instruktioner ska förklara att pedagogen visar listan, täcker den, och sedan frågar eleven.`,
   
-  focus: `Skapa en koncentrations- och fokusövning för barn. Typer av övningar:
-- Labyrint att lösa
-- Hitta skillnader mellan två bilder
-- Stryk-ut-övningar (stryk alla bokstaven A)
-- Spåra linjer med pennan
-- Räkna specifika objekt i en bild
-Övningen ska vara utskrivbar på papper.`,
+  focus: `Skapa en koncentrations- och fokusövning för barn. Använd EN av dessa typer:
+
+1. type: "maze" - Labyrint
+content.data MÅSTE vara ett objekt med:
+- grid: 2D-array med 0 (väg) och 1 (vägg), storlek 8x8 till 12x12
+- start: {x: number, y: number} - startposition
+- end: {x: number, y: number} - målposition
+Se till att det finns en lösbar väg från start till mål!
+
+2. type: "difference" - Hitta skillnader
+content.data MÅSTE vara ett objekt med:
+- grid1: 2D-array med emojis (5x5 rutnät)
+- grid2: 2D-array med emojis (samma som grid1 men med 3-5 skillnader)
+- differenceCount: antal skillnader att hitta
+
+Välj slumpmässigt mellan maze och difference.`,
   
-  spatial: `Skapa en spatial förmåga-övning för barn. Typer av övningar:
-- Rotera figurer mentalt
-- Vika papper mentalt (visa resultat)
-- Pussel/tangram
-- Spegelvändning
-- 3D-figurer från olika vinklar
-Övningen ska vara utskrivbar på papper.`
+  spatial: `Skapa en spatial förmåga-övning för barn. Använd ALLTID type: "spatial".
+Övningen ska handla om att rotera eller spegla figurer mentalt.
+
+content.data MÅSTE vara ett objekt med:
+- figure: 2D-array som representerar en figur med 1 (fylld) och 0 (tom), storlek 3x3 eller 4x4
+- transformation: "rotate90" | "rotate180" | "rotate270" | "mirrorH" | "mirrorV"
+- options: array med 4 alternativ, varje alternativ är en 2D-array
+- correctIndex: index för rätt svar (0-3)
+
+Exempel på figur:
+[[1,1,0],
+ [0,1,0],
+ [0,1,1]]`
 };
 
 const difficultyDescriptions: Record<DifficultyLevel, string> = {
-  beginner: "Mycket enkel, för nybörjare (5-6 år)",
-  easy: "Enkel nivå (6-7 år)",
-  medium: "Medel nivå (7-9 år)",
-  hard: "Svår nivå (9-11 år)",
-  expert: "Expert nivå (11+ år)"
+  beginner: "Mycket enkel, för nybörjare (5-6 år). Använd stora, tydliga symboler. Korta sekvenser (3-4 element). Enkla mönster.",
+  easy: "Enkel nivå (6-7 år). Lite längre sekvenser (4-5 element). Tydliga mönster.",
+  medium: "Medel nivå (7-9 år). Sekvenser med 5-6 element. Mer komplexa mönster.",
+  hard: "Svår nivå (9-11 år). Längre sekvenser. Abstrakta mönster.",
+  expert: "Expert nivå (11+ år). Komplexa sekvenser. Flera mönster samtidigt."
 };
 
 serve(async (req) => {
@@ -69,20 +93,23 @@ serve(async (req) => {
 
     console.log(`Generating ${ability} exercise at ${difficulty} level for ${studentName || 'student'}`);
 
-    const systemPrompt = `Du är en pedagogisk expert som skapar kognitiva träningsövningar för barn. 
+    const systemPrompt = `Du är en pedagogisk expert som skapar kognitiva träningsövningar för barn.
 Du skapar övningar som ska skrivas ut på papper - "från skärm till pärm"!
 Övningarna ska vara roliga, engagerande och ha en retro/pixel-art känsla i beskrivningarna.
 Svara ALLTID på svenska.
 
-Dina svar ska vara strukturerade som JSON med följande format:
+KRITISKT: Du MÅSTE returnera valid JSON. Följ strukturen EXAKT.
+Använd BARA emojis och enkla symboler som fungerar överallt.
+
+Ditt svar MÅSTE vara strukturerat som JSON med EXAKT detta format:
 {
-  "title": "Övningens titel",
-  "description": "Kort beskrivning för pedagogen",
-  "instructions": "Instruktioner för eleven (max 2-3 meningar)",
-  "teacherNotes": "Anteckningar för pedagogen om hur övningen genomförs",
+  "title": "Kreativ titel på svenska",
+  "description": "Kort beskrivning för pedagogen (1 mening)",
+  "instructions": "Instruktioner för eleven (max 2 meningar, enkelt språk)",
+  "teacherNotes": "Tips till pedagogen om hur övningen genomförs",
   "content": {
     "type": "pattern|memory|maze|difference|spatial",
-    "data": [övningsspecifik data som kan renderas]
+    "data": { ... specifik data enligt instruktionerna ... }
   },
   "estimatedTime": "5-10 minuter",
   "maxScore": 10
