@@ -35,6 +35,20 @@ export function useStudents() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['students'] }),
   });
 
+  const importStudentsMutation = useMutation({
+    mutationFn: async (names: string[]) => {
+      if (!user) throw new Error('Not authenticated');
+      const students = names.map(name => ({ user_id: user.id, name }));
+      const { data, error } = await supabase
+        .from('students')
+        .insert(students)
+        .select();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['students'] }),
+  });
+
   const deleteStudentMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('students').delete().eq('id', id);
@@ -47,7 +61,9 @@ export function useStudents() {
     students: studentsQuery.data ?? [],
     isLoading: studentsQuery.isLoading,
     addStudent: addStudentMutation.mutate,
+    importStudents: importStudentsMutation.mutateAsync,
     deleteStudent: deleteStudentMutation.mutate,
     isAdding: addStudentMutation.isPending,
+    isImporting: importStudentsMutation.isPending,
   };
 }
