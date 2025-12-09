@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Upload, FileText, X, Check, AlertCircle } from 'lucide-react';
+import { Upload, FileText, X, Check, AlertCircle, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ImportStudentsDialogProps {
@@ -217,7 +217,27 @@ export function ImportStudentsDialog({ onImport, isLoading }: ImportStudentsDial
           )}
 
           <div className="bg-muted/50 rounded-md p-3 text-sm">
-            <p className="font-medium mb-1">Filformat:</p>
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-medium">Filformat:</p>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 text-xs"
+                onClick={() => {
+                  const template = "Anna Andersson\nErik Eriksson\nMaria Svensson\nLisa Johansson\nOskar Nilsson";
+                  const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'elever_mall.csv';
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <Download className="w-3 h-3" />
+                Ladda ner mall
+              </Button>
+            </div>
             <code className="text-xs block bg-background p-2 rounded">
               Anna Andersson<br />
               Erik Eriksson<br />
