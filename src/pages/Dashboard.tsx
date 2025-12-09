@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { StudentCard } from '@/components/StudentCard';
 import { AddStudentDialog } from '@/components/AddStudentDialog';
+import { ImportStudentsDialog } from '@/components/ImportStudentsDialog';
 import { GenerateExerciseDialog } from '@/components/GenerateExerciseDialog';
 import { ExerciseCard } from '@/components/ExerciseCard';
 import { StudentBadges } from '@/components/StudentBadges';
@@ -34,7 +35,7 @@ const abilities: CognitiveAbility[] = ['logical', 'memory', 'focus', 'spatial'];
 
 export default function Dashboard() {
   const { user, loading, signOut } = useAuth();
-  const { students, isLoading: studentsLoading, addStudent, deleteStudent, isAdding } = useStudents();
+  const { students, isLoading: studentsLoading, addStudent, importStudents, deleteStudent, isAdding, isImporting } = useStudents();
   const { exercises, isLoading: exercisesLoading, generateExercise, isGenerating, completeExercise, deleteExercise } = useExercises();
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const { badges, isLoading: badgesLoading } = useBadges(selectedStudent);
@@ -252,7 +253,10 @@ export default function Dashboard() {
           <TabsContent value="overview">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-mono font-bold">Klassöversikt</h2>
-              <AddStudentDialog onAdd={addStudent} isLoading={isAdding} />
+              <div className="flex gap-2">
+                <ImportStudentsDialog onImport={importStudents} isLoading={isImporting} />
+                <AddStudentDialog onAdd={addStudent} isLoading={isAdding} />
+              </div>
             </div>
             {studentsLoading ? (
               <div className="text-center py-12 font-mono">Laddar elever...</div>
@@ -264,7 +268,10 @@ export default function Dashboard() {
           <TabsContent value="students">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-mono font-bold">Dina elever</h2>
-              <AddStudentDialog onAdd={addStudent} isLoading={isAdding} />
+              <div className="flex gap-2">
+                <ImportStudentsDialog onImport={importStudents} isLoading={isImporting} />
+                <AddStudentDialog onAdd={addStudent} isLoading={isAdding} />
+              </div>
             </div>
 
             {studentsLoading ? (
