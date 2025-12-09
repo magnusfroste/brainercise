@@ -3,6 +3,8 @@ import { MemoryExercise } from './MemoryExercise';
 import { MazeExercise } from './MazeExercise';
 import { DifferenceExercise } from './DifferenceExercise';
 import { SpatialExercise } from './SpatialExercise';
+import { StrikeoutExercise } from './StrikeoutExercise';
+import { TangramExercise } from './TangramExercise';
 import { TextExercise } from './TextExercise';
 
 interface ExerciseRendererProps {
@@ -69,11 +71,19 @@ export function ExerciseRenderer({ content, ability }: ExerciseRendererProps) {
     
     case 'difference':
     case 'differences':
-    case 'strikeout':
-    case 'strike_out':
     case 'find':
     case 'count':
       return <DifferenceExercise data={data as Parameters<typeof DifferenceExercise>[0]['data']} />;
+    
+    case 'strikeout':
+    case 'strike_out':
+    case 'strike':
+      return <StrikeoutExercise data={data as Parameters<typeof StrikeoutExercise>[0]['data']} />;
+    
+    case 'tangram':
+    case 'puzzle':
+    case 'build':
+      return <TangramExercise data={data as Parameters<typeof TangramExercise>[0]['data']} />;
     
     case 'spatial':
     case 'rotation':

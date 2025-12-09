@@ -38,7 +38,7 @@ content.data MÅSTE vara ett objekt med:
 
 Instruktioner ska förklara att pedagogen visar listan, täcker den, och sedan frågar eleven.`,
   
-  focus: `Skapa en koncentrations- och fokusövning för barn. Använd EN av dessa typer:
+  focus: `Skapa en koncentrations- och fokusövning för barn. Välj EN av dessa typer slumpmässigt:
 
 1. type: "maze" - Labyrint
 content.data MÅSTE vara ett objekt med:
@@ -53,11 +53,26 @@ content.data MÅSTE vara ett objekt med:
 - grid2: 2D-array med emojis (samma som grid1 men med 3-5 skillnader)
 - differenceCount: antal skillnader att hitta
 
-Välj slumpmässigt mellan maze och difference.`,
-  
-  spatial: `Skapa en spatial förmåga-övning för barn. Använd ALLTID type: "spatial".
-Övningen ska handla om att rotera eller spegla figurer mentalt.
+3. type: "strikeout" - Stryk alla X
+content.data MÅSTE vara ett objekt med:
+- grid: 2D-array med blandade emojis/symboler (6x8 eller 8x10 rutnät)
+- target: symbolen som ska strykas (t.ex. "🍎" eller "⭐")
+- targetCount: antal mål som finns i rutnätet
+- instruction: "Stryk alla [target] du hittar!"
 
+Exempel för strikeout:
+{
+  "grid": [["🍎","🍌","⭐","🍎","🚗","🌸"],["🐕","🍎","📚","⚽","🍎","🎨"]...],
+  "target": "🍎",
+  "targetCount": 8,
+  "instruction": "Stryk alla äpplen du hittar!"
+}
+
+Välj slumpmässigt mellan maze, difference och strikeout.`,
+  
+  spatial: `Skapa en spatial förmåga-övning för barn. Välj EN av dessa typer slumpmässigt:
+
+1. type: "spatial" - Rotation/spegling
 content.data MÅSTE vara ett objekt med:
 - figure: 2D-array som representerar en figur med 1 (fylld) och 0 (tom), storlek 3x3 eller 4x4
 - transformation: "rotate90" | "rotate180" | "rotate270" | "mirrorH" | "mirrorV"
@@ -67,7 +82,33 @@ content.data MÅSTE vara ett objekt med:
 Exempel på figur:
 [[1,1,0],
  [0,1,0],
- [0,1,1]]`
+ [0,1,1]]
+
+2. type: "tangram" - Bygg figurer med bitar
+content.data MÅSTE vara ett objekt med:
+- targetShape: namn på figuren som ska byggas (t.ex. "hus", "båt", "katt")
+- targetImage: 2D-array med "1" (fylld) och "0" (tom) som visar siluetten (8x8 rutnät)
+- pieces: array med bitar som ska användas, varje bit har:
+  - shape: "triangle" | "square" | "parallelogram"
+  - size: "small" | "medium" | "large"
+  - color: färg som CSS-namn (red, blue, green, etc.)
+- hint: valfritt tips för att hjälpa eleven
+
+Exempel för tangram:
+{
+  "targetShape": "Hus",
+  "targetImage": [["0","0","1","1","0","0"],["0","1","1","1","1","0"],["1","1","1","1","1","1"],["1","1","1","1","1","1"],["1","1","0","0","1","1"],["1","1","0","0","1","1"]],
+  "pieces": [
+    {"shape": "triangle", "size": "large", "color": "red"},
+    {"shape": "triangle", "size": "large", "color": "blue"},
+    {"shape": "square", "size": "medium", "color": "yellow"},
+    {"shape": "triangle", "size": "small", "color": "green"},
+    {"shape": "parallelogram", "size": "medium", "color": "purple"}
+  ],
+  "hint": "Börja med taket!"
+}
+
+Välj slumpmässigt mellan spatial och tangram.`
 };
 
 const difficultyDescriptions: Record<DifficultyLevel, string> = {
@@ -108,7 +149,7 @@ Ditt svar MÅSTE vara strukturerat som JSON med EXAKT detta format:
   "instructions": "Instruktioner för eleven (max 2 meningar, enkelt språk)",
   "teacherNotes": "Tips till pedagogen om hur övningen genomförs",
   "content": {
-    "type": "pattern|memory|maze|difference|spatial",
+    "type": "pattern|memory|maze|difference|strikeout|spatial|tangram",
     "data": { ... specifik data enligt instruktionerna ... }
   },
   "estimatedTime": "5-10 minuter",
