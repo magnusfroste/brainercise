@@ -70,12 +70,12 @@ export function GenerateExerciseDialog({ students, onGenerate, isGenerating }: G
         <div className="space-y-4 py-4">
           <div className="space-y-2">
             <Label className="font-mono">Tilldela elev (valfritt)</Label>
-            <Select value={studentId} onValueChange={setStudentId}>
+            <Select value={studentId || "none"} onValueChange={(v) => setStudentId(v === "none" ? "" : v)}>
               <SelectTrigger className="border-2">
                 <SelectValue placeholder="Välj elev..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Ingen specifik elev</SelectItem>
+                <SelectItem value="none">Ingen specifik elev</SelectItem>
                 {students.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                 ))}
