@@ -1,8 +1,10 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lightbulb, Brain, Target, Grid3X3, TrendingUp, Users } from 'lucide-react';
+import { Lightbulb, Brain, Target, Grid3X3, TrendingUp, Users, FileText } from 'lucide-react';
+import { exportClassReport } from '@/lib/exportReport';
 
 type Student = {
   id: string;
@@ -102,11 +104,20 @@ export function ClassOverview({ students, onSelectStudent }: ClassOverviewProps)
 
       {/* Students Table */}
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
             Alla elever ({students.length})
           </CardTitle>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="gap-2"
+            onClick={() => exportClassReport(students)}
+          >
+            <FileText className="h-4 w-4" />
+            Exportera PDF
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="rounded-md border">
