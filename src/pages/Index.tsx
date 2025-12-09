@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
-import Dashboard from './Dashboard';
+import LandingPage from './LandingPage';
 
 export default function Index() {
   const { user, loading } = useAuth();
@@ -16,9 +16,11 @@ export default function Index() {
     );
   }
 
+  // Not logged in - show landing page
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return <LandingPage />;
   }
 
-  return <Dashboard />;
+  // Logged in - redirect to dashboard
+  return <Navigate to="/dashboard" replace />;
 }

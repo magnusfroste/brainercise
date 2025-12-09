@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useStudents } from '@/hooks/useStudents';
 import { useExercises } from '@/hooks/useExercises';
@@ -31,11 +32,27 @@ type Student = {
 const abilities: CognitiveAbility[] = ['logical', 'memory', 'focus', 'spatial'];
 
 export default function Dashboard() {
-  const { user, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { students, isLoading: studentsLoading, addStudent, deleteStudent, isAdding } = useStudents();
   const { exercises, isLoading: exercisesLoading, generateExercise, isGenerating, completeExercise, deleteExercise } = useExercises();
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const { badges, isLoading: badgesLoading } = useBadges(selectedStudent);
+
+  // Redirect to auth if not logged in
+  if (!loading && !user) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center font-mono">
+          <div className="text-4xl mb-4">🧠</div>
+          <p>Laddar HjärnGym...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSignOut = async () => {
     await signOut();
