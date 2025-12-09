@@ -14,8 +14,9 @@ import { ExerciseCard } from '@/components/ExerciseCard';
 import { StudentBadges } from '@/components/StudentBadges';
 import { printExercise } from '@/components/PrintableExercise';
 import { exportStudentReport } from '@/lib/exportReport';
+import { ClassOverview } from '@/components/ClassOverview';
 import { ABILITY_LABELS, ABILITY_ICONS, CognitiveAbility } from '@/types/database';
-import { LogOut, Users, BookOpen, Brain, ArrowLeft, FileText } from 'lucide-react';
+import { LogOut, Users, BookOpen, Brain, ArrowLeft, FileText, LayoutGrid } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Student = {
@@ -232,8 +233,12 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        <Tabs defaultValue="students" className="space-y-4">
+        <Tabs defaultValue="overview" className="space-y-4">
           <TabsList className="border-2 border-foreground">
+            <TabsTrigger value="overview" className="gap-2 font-mono">
+              <LayoutGrid className="w-4 h-4" />
+              Översikt
+            </TabsTrigger>
             <TabsTrigger value="students" className="gap-2 font-mono">
               <Users className="w-4 h-4" />
               Elever
@@ -243,6 +248,18 @@ export default function Dashboard() {
               Övningar
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="overview">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-mono font-bold">Klassöversikt</h2>
+              <AddStudentDialog onAdd={addStudent} isLoading={isAdding} />
+            </div>
+            {studentsLoading ? (
+              <div className="text-center py-12 font-mono">Laddar elever...</div>
+            ) : (
+              <ClassOverview students={students} onSelectStudent={setSelectedStudent} />
+            )}
+          </TabsContent>
 
           <TabsContent value="students">
             <div className="flex items-center justify-between mb-4">
