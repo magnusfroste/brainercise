@@ -1,4 +1,5 @@
 import { Exercise, ABILITY_LABELS, ABILITY_ICONS, DIFFICULTY_LABELS, ExerciseContent } from '@/types/database';
+import { ExerciseRenderer } from './exercise-renderers/ExerciseRenderer';
 
 interface PrintableExerciseProps {
   exercise: Exercise;
@@ -48,15 +49,10 @@ export function PrintableExercise({ exercise }: PrintableExerciseProps) {
 
       {/* Main Content Area */}
       <div className="border-2 border-foreground p-6 min-h-[300px] mb-6">
-        {content?.content?.data ? (
-          <div className="whitespace-pre-wrap">
-            {typeof content.content.data === 'string' 
-              ? content.content.data 
-              : JSON.stringify(content.content.data, null, 2)}
-          </div>
-        ) : (
-          <p className="text-center text-muted-foreground">[Övningsinnehåll]</p>
-        )}
+        <ExerciseRenderer 
+          content={content?.content} 
+          ability={exercise.ability}
+        />
       </div>
 
       {/* Score Section */}
@@ -89,11 +85,104 @@ export function PrintableExercise({ exercise }: PrintableExerciseProps) {
   );
 }
 
+function renderContentToHtml(content: ExerciseContent['content'], ability: string): string {
+  if (!content?.data) return '<p style="text-align: center; color: #666;">[Övningsinnehåll]</p>';
+  
+  const data = content.data as Record<string, unknown>;
+  const type = content.type?.toLowerCase() || '';
+
+  // Pattern/Sequence rendering
+  if (type === 'pattern' || type === 'sequence' || ability === 'logical') {
+    if (data.sequence && Array.isArray(data.sequence)) {
+      const sequenceHtml = data.sequence.map((item: unknown) => 
+        `<div style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px solid #000; background: #fff;">${item}</div>`
+      ).join('');
+      const questionBox = `<div style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px dashed #000; background: #f5f5f5;">?</div>`;
+      
+      let optionsHtml = '';
+      if (data.options && Array.isArray(data.options)) {
+        optionsHtml = `<div style="margin-top: 20px;"><strong>Svarsalternativ:</strong><div style="display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap;">` +
+          data.options.map((opt: unknown, i: number) => 
+            `<div style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid #000; background: #fff;">${String.fromCharCode(65 + i)}) ${opt}</div>`
+          ).join('') + `</div></div>`;
+      }
+      
+      return `<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; padding: 20px; background: #f9f9f9; border-radius: 8px;">${sequenceHtml}${questionBox}</div>${optionsHtml}`;
+    }
+  }
+
+  // Memory rendering
+  if (type === 'memory' || type === 'memorize' || ability === 'memory') {
+    const items = data.items || data.words || data.numbers || data.sequence;
+    if (items && Array.isArray(items)) {
+      const itemsHtml = (items as unknown[]).map((item: unknown) => 
+        `<div style="padding: 12px 16px; font-size: 18px; border: 2px solid #000; background: #fff; min-width: 60px; text-align: center;">${item}</div>`
+      ).join('');
+      
+      let questionsHtml = '';
+      if (data.questions && Array.isArray(data.questions)) {
+        questionsHtml = `<div style="margin-top: 24px; padding: 16px; border: 2px dashed #000;"><strong>Frågor (efter memorering):</strong><ol style="margin-top: 8px; padding-left: 20px;">` +
+          data.questions.map((q: unknown) => `<li style="margin: 4px 0;">${q}</li>`).join('') + `</ol></div>`;
+      }
+      
+      return `<div style="border: 4px solid #000; padding: 24px; background: #f9f9f9;"><div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">${itemsHtml}</div></div>${data.hideAfter ? `<p style="margin-top: 12px; font-size: 14px; color: #666;">⏱️ Memorera i ${data.hideAfter}!</p>` : ''}${questionsHtml}`;
+    }
+  }
+
+  // Maze rendering
+  if (type === 'maze' || type === 'labyrinth' || type === 'labyrint') {
+    if (data.ascii && typeof data.ascii === 'string') {
+      return `<div style="border: 4px solid #000; padding: 16px; background: #fff; display: inline-block;"><pre style="font-size: 14px; line-height: 1.2;">${data.ascii}</pre></div><div style="margin-top: 12px; font-size: 12px;"><span style="display: inline-block; width: 20px; height: 20px; background: #22c55e; margin-right: 4px; vertical-align: middle;"></span>Start <span style="display: inline-block; width: 20px; height: 20px; background: #ef4444; margin: 0 4px 0 16px; vertical-align: middle;"></span>Mål</div>`;
+    }
+    const mazeGrid = data.grid || data.maze || data.rows;
+    if (mazeGrid && Array.isArray(mazeGrid)) {
+      const gridHtml = (mazeGrid as unknown[][]).map((row: unknown[]) => 
+        `<div style="display: flex;">` + row.map((cell: unknown) => {
+          const isWall = cell === '#' || cell === '█' || cell === '1' || cell === 'X';
+          const isStart = cell === 'S' || cell === 'start';
+          const isEnd = cell === 'E' || cell === 'end' || cell === 'M';
+          const bg = isWall ? '#000' : isStart ? '#22c55e' : isEnd ? '#ef4444' : '#fff';
+          const color = (isStart || isEnd) ? '#fff' : '#000';
+          return `<div style="width: 24px; height: 24px; background: ${bg}; color: ${color}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">${isStart ? 'S' : isEnd ? 'M' : ''}</div>`;
+        }).join('') + `</div>`
+      ).join('');
+      return `<div style="border: 4px solid #000; display: inline-block;">${gridHtml}</div><div style="margin-top: 12px; font-size: 12px;"><span style="display: inline-block; width: 20px; height: 20px; background: #22c55e; margin-right: 4px; vertical-align: middle;"></span>Start <span style="display: inline-block; width: 20px; height: 20px; background: #ef4444; margin: 0 4px 0 16px; vertical-align: middle;"></span>Mål</div>`;
+    }
+  }
+
+  // Difference/Strike-out rendering
+  if (type === 'difference' || type === 'strikeout' || type === 'find' || type === 'count') {
+    if (data.items && Array.isArray(data.items)) {
+      const itemsHtml = data.items.map((item: unknown) => 
+        `<span style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid #ddd;">${item}</span>`
+      ).join('');
+      return `<div style="border: 2px solid #000; padding: 16px; background: #fff;"><div style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;">${itemsHtml}</div></div>${data.target ? `<p style="margin-top: 16px; text-align: center;">✏️ Stryk alla: <span style="font-size: 24px; border: 2px solid #000; padding: 4px 8px;">${data.target}</span>${data.count !== undefined ? ` <span style="color: #666;">(det finns ${data.count} st)</span>` : ''}</p>` : ''}`;
+    }
+  }
+
+  // Spatial rendering
+  if (type === 'spatial' || type === 'rotation' || ability === 'spatial') {
+    const figure = data.figure || data.original;
+    if (figure && typeof figure === 'string') {
+      return `<div style="text-align: center;"><div style="border: 2px solid #000; padding: 16px; background: #fff; display: inline-block;"><pre style="font-size: 16px; line-height: 1.2;">${figure}</pre></div>${data.question ? `<p style="margin-top: 12px;">${data.question}</p>` : ''}${data.rotation || data.transform ? `<p style="margin-top: 8px; color: #666;">Rita figuren ${data.rotation || data.transform}</p>` : ''}</div>`;
+    }
+  }
+
+  // Fallback: render as formatted text/JSON
+  if (typeof data === 'string') {
+    return `<div style="white-space: pre-wrap;">${data}</div>`;
+  }
+  
+  return `<pre style="white-space: pre-wrap; font-size: 12px; background: #f5f5f5; padding: 16px; border: 2px solid #000;">${JSON.stringify(data, null, 2)}</pre>`;
+}
+
 export function printExercise(exercise: Exercise) {
   const content = exercise.content as ExerciseContent;
   
   const printWindow = window.open('', '_blank');
   if (!printWindow) return;
+
+  const contentHtml = renderContentToHtml(content?.content, exercise.ability);
 
   const html = `
     <!DOCTYPE html>
@@ -151,9 +240,8 @@ export function printExercise(exercise: Exercise) {
         .content-area { 
           border: 2px solid #000; 
           padding: 24px; 
-          min-height: 300px; 
-          margin-bottom: 24px; 
-          white-space: pre-wrap;
+          min-height: 200px; 
+          margin-bottom: 24px;
         }
         .score-section { 
           display: flex; 
@@ -222,11 +310,7 @@ export function printExercise(exercise: Exercise) {
       </div>
 
       <div class="content-area">
-        ${typeof content?.content?.data === 'string' 
-          ? content.content.data 
-          : content?.content?.data 
-            ? JSON.stringify(content.content.data, null, 2)
-            : '[Övningsinnehåll]'}
+        ${contentHtml}
       </div>
 
       <div class="score-section">
