@@ -38,7 +38,7 @@ export function AddStudentDialog({ onAdd, isLoading }: AddStudentDialogProps) {
           </DialogHeader>
           <div className="py-4">
             <Label htmlFor="name" className="font-mono">Elevens namn</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="T.ex. Anna Andersson" className="mt-2 border-2" autoFocus />
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="T.ex. Emma" className="mt-2 border-2" autoFocus />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)} className="border-2">Avbryt</Button>

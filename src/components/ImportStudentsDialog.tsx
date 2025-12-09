@@ -224,7 +224,7 @@ export function ImportStudentsDialog({ onImport, isLoading }: ImportStudentsDial
                 size="sm"
                 className="h-7 gap-1 text-xs"
                 onClick={() => {
-                  const template = "Anna Andersson\nErik Eriksson\nMaria Svensson\nLisa Johansson\nOskar Nilsson";
+                  const template = "Emma\nOscar\nMaja\nLiam\nElla";
                   const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
                   const url = URL.createObjectURL(blob);
                   const link = document.createElement('a');
@@ -239,9 +239,9 @@ export function ImportStudentsDialog({ onImport, isLoading }: ImportStudentsDial
               </Button>
             </div>
             <code className="text-xs block bg-background p-2 rounded">
-              Anna Andersson<br />
-              Erik Eriksson<br />
-              Maria Svensson
+              Emma<br />
+              Oscar<br />
+              Maja
             </code>
           </div>
         </div>
