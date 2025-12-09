@@ -34,11 +34,16 @@ export function AddStudentDialog({ onAdd, isLoading }: AddStudentDialogProps) {
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="font-mono">Lägg till ny elev</DialogTitle>
-            <DialogDescription>Ange elevens namn för att börja spåra deras kognitiva träning.</DialogDescription>
+            <DialogDescription>Ange elevens förnamn för att börja spåra deras kognitiva träning.</DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Label htmlFor="name" className="font-mono">Elevens namn</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="T.ex. Emma" className="mt-2 border-2" autoFocus />
+          <div className="py-4 space-y-3">
+            <div>
+              <Label htmlFor="name" className="font-mono">Elevens förnamn</Label>
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="T.ex. Emma" className="mt-2 border-2" autoFocus />
+            </div>
+            <p className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-md">
+              💡 Av GDPR-skäl rekommenderar vi att endast använda förnamn för att minimera personuppgifter.
+            </p>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)} className="border-2">Avbryt</Button>
