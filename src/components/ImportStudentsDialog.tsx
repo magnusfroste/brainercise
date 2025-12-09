@@ -137,7 +137,8 @@ export function ImportStudentsDialog({ onImport, isLoading }: ImportStudentsDial
         <DialogHeader>
           <DialogTitle className="font-mono">Importera elever</DialogTitle>
           <DialogDescription>
-            Ladda upp en CSV- eller TXT-fil med elevnamn. Ett namn per rad, eller kommaseparerade.
+            Ladda upp en CSV- eller TXT-fil med elevernas förnamn. Ett namn per rad, eller kommaseparerade. 
+            Av GDPR-skäl rekommenderar vi att endast använda förnamn.
           </DialogDescription>
         </DialogHeader>
 
