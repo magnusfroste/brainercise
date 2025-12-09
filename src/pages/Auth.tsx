@@ -10,8 +10,8 @@ import { Brain, Mail, Lock, User } from 'lucide-react';
 
 export default function Auth() {
   const [isSignUp, setIsSignUp] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('demo@skolappar.com');
+  const [password, setPassword] = useState('skolappar');
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
   const { user, signIn, signUp } = useAuth();
@@ -137,6 +137,13 @@ export default function Auth() {
                 ? 'Har du redan ett konto? Logga in'
                 : 'Inget konto? Registrera dig'}
             </Button>
+          </div>
+
+          <div className="mt-4 p-3 bg-primary/10 border-2 border-primary/30 rounded-md text-sm font-mono">
+            <p className="text-center font-medium mb-1">🎓 Demo-konto</p>
+            <p className="text-center text-muted-foreground text-xs">
+              Använd de förifyllda uppgifterna för att testa appen direkt!
+            </p>
           </div>
 
           <div className="mt-4 p-3 bg-secondary border-2 border-dashed border-foreground text-sm font-mono">
