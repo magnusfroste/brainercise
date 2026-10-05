@@ -1,0 +1,27 @@
+# HjärnGym
+
+> HjärnGym hjälper pedagoger att träna barns kognitiva förmågor med AI-genererade, utskrivbara övningar — från skärm till pärm.
+
+## Om HjärnGym
+
+HjärnGym är ett pedagogiskt verktyg som skapar unika, utskrivbara övningar anpassade till varje elevs nivå. Appen tränar fyra kognitiva förmågor: logik, minne, fokus och spatial uppfattning. Målet är att ge barn djup koncentrationsträning på papper som motvikt till skärmens snabba stimuli.
+
+## För vem
+
+- Specialpedagoger som behöver individanpassade övningar
+- Resurslärare som arbetar med målinriktad kognitiv träning
+- Föräldrar som vill hjälpa sitt barn utvecklas med roliga utmaningar
+
+## Funktioner
+
+- AI-genererade övningar (mönster, minne, labyrint, hitta skillnader, spatial, stryk-övningar, tangram)
+- Elevhantering med endast förnamn (GDPR-vänligt)
+- Automatisk nivåanpassning och svårighetsrekommendation
+- Belöningssystem med märken och poäng
+- Klassöversikt och PDF-rapporter för framsteg
+- Utskriftsvänliga övningar med förhandsgranskning
+
+## Viktiga länkar
+
+- Startsida: https://brainercise.lovable.app/
+- Logga in / skapa konto: https://brainercise.lovable.app/auth
