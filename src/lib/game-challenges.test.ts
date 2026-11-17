@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { describe, it, expect } from 'bun:test';
-import { challenges, isCorrect, rotateClockwise } from './game-challenges';
+import { challenges, filterChallenges, isCorrect, rotateClockwise, stations, transformFigure } from './game-challenges';
 
 describe('curated challenge answers', () => {
   it('rejects incorrect pattern answers', () => {
@@ -29,11 +29,41 @@ describe('curated challenge answers', () => {
   it('rotates clockwise and offers exactly one correct figure', () => {
     expect(rotateClockwise([[1,0],[1,1]])).toEqual([[1,1],[1,0]]);
     for (const c of challenges.filter(c => c.ability === 'spatial')) {
-      const rotated = rotateClockwise(c.figure ?? []);
+      const rotated = transformFigure(c.figure ?? [], c.transformation);
       expect(c.figures?.filter(f => JSON.stringify(f) === JSON.stringify(rotated))).toHaveLength(1);
       expect(c.figures?.[c.correctIndex ?? -1]).toEqual(rotated);
-      expect(isCorrect(c, '2')).toBe(true);
-      expect(isCorrect(c, '0')).toBe(false);
+      expect(isCorrect(c, String(c.correctIndex))).toBe(true);
+      expect(isCorrect(c, String(((c.correctIndex ?? 0)+1)%4))).toBe(false);
     }
+  });
+  it('has 120 stable unique challenges, 30 in each area and all five levels', () => {
+    expect(challenges).toHaveLength(120);
+    expect(new Set(challenges.map(c=>c.id)).size).toBe(120);
+    for (const station of stations) {
+      expect(filterChallenges(station.ability)).toHaveLength(30);
+      expect([...new Set(filterChallenges(station.ability).map(c=>c.level))].sort()).toEqual([1,2,3,4,5]);
+    }
+    expect(challenges.find(c=>c.id==='memory-1')?.items).toEqual(['🍎','🚲','🌻','🐕']);
+  });
+  it('validates every logical answer with unique options', () => {
+    for(const c of filterChallenges('logical')) {
+      expect(c.options).toHaveLength(4);
+      expect(new Set(c.options).size).toBe(4);
+      expect(c.options?.filter(o=>o===c.answer)).toHaveLength(1);
+      expect(isCorrect(c,c.answer ?? '')).toBe(true);
+      expect(isCorrect(c,'invalid')).toBe(false);
+    }
+  });
+  it('filters by area, level and case-insensitive search', () => {
+    const result=filterChallenges('spatial',5,'  SPEGEL  ');
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every(c=>c.ability==='spatial' && c.level===5 && c.title.includes('spegel'))).toBe(true);
+    expect(filterChallenges('memory',0,'not-a-real-challenge')).toEqual([]);
+  });
+  it('transforms figures by half turns and both mirror axes', () => {
+    const grid=[[1,0,0],[1,1,0],[0,0,0]];
+    expect(transformFigure(grid,'mirrorH')).toEqual([[0,0,1],[0,1,1],[0,0,0]]);
+    expect(transformFigure(grid,'mirrorV')).toEqual([[0,0,0],[1,1,0],[1,0,0]]);
+    expect(transformFigure(grid,'rotate180')).toEqual([[0,0,0],[0,1,1],[0,0,1]]);
   });
 });

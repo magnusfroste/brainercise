@@ -171,6 +171,9 @@ All colors MUST be HSL.
 .station-button[aria-pressed="true"], .answer-tile[aria-pressed="true"], .spatial-answer[aria-pressed="true"], .focus-cell[aria-pressed="true"] { background: hsl(var(--game-selected)); color: hsl(var(--game-selected-foreground)); border-color: hsl(var(--game-selected-foreground)); }
 .mission-link { justify-content: flex-start; gap: 12px; height: auto; min-height: 48px; }
 .mission-link[aria-current="step"] { background: hsl(var(--muted)); border-left: 3px solid hsl(var(--foreground)); }
+.mission-list { overflow: auto; max-height: 540px; }
+.mission-list .mission-link { flex-shrink: 0; }
+@media (min-width: 1024px) { .mission-list { scrollbar-gutter: stable; } }
 .mission-board { min-height: 320px; display: flex; flex-direction: column; justify-content: center; padding: 32px 0; }
 .symbol-tile { width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; font-size: 26px; border: 2px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 0; }
 .answer-tile { height: 68px; border-width: 2px; gap: 12px; border-radius: 0; }
@@ -208,5 +211,7 @@ All colors MUST be HSL.
   .worksheet-grid { margin: 32px 0; }
   .worksheet-grid span { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border: 1px solid hsl(var(--foreground)); font-size: 24px; }
   .worksheet-page footer { margin-top: 48px; border-top: 1px solid hsl(var(--foreground)); padding-top: 16px; }
+  .worksheet-page { break-inside: avoid; }
+  .worksheet-answers { font-size: 13px; line-height: 1.5; }
   .pixel-filled { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
