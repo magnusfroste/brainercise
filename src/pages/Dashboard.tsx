@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useStudents } from '@/hooks/useStudents';
 import { useExercises } from '@/hooks/useExercises';
@@ -201,6 +201,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex items-center gap-4">
+              <Button variant="outline" asChild><Link to="/spel"><Brain className="w-4 h-4" /> Uppdragen</Link></Button>
               <span className="text-sm font-mono hidden md:block">{user?.email}</span>
               <Button variant="outline" onClick={handleSignOut} className="gap-2 border-2">
                 <LogOut className="w-4 h-4" />

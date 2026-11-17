@@ -67,6 +67,9 @@ export default function LandingPage() {
               <Button size="lg" variant="outline" onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}>
                 Se hur det fungerar
               </Button>
+              <Button size="lg" variant="outline" onClick={() => navigate('/spel')}>
+                Prova uppdragen <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
             </div>
           </div>
         </div>
