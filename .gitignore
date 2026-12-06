@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Shipholm: the local database of `node shipholm/server.mjs`
+.data*
